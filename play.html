@@ -1,82 +1,463 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Mallowtrail is a cozy animal logic puzzle for iPhone and iPad. Solve a board, restore a woodland camp, and play 30 levels and daily puzzles free.">
-  <meta name="theme-color" content="#fcf5df">
-  <meta name="apple-itunes-app" content="app-id=6835149187">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Mallowtrail | A quiet woodland logic game">
-  <meta property="og:description" content="Find a place for every animal and make a woodland camp your own. Free to start on iPhone and iPad.">
-  <meta property="og:image" content="https://mutuyang.github.io/mallowtrail-support/assets/launch/camp-cover.jpg">
-  <meta property="og:image:alt" content="Mallowtrail's illustrated woodland camp">
-  <meta property="og:url" content="https://mutuyang.github.io/mallowtrail-support/play.html">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="https://mutuyang.github.io/mallowtrail-support/play.html">
-  <link rel="icon" href="assets/launch/app-icon.webp">
-  <link rel="stylesheet" href="play.css">
-  <title>Mallowtrail | Cozy logic puzzles for iPhone and iPad</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6835149187">
+<meta name="theme-color" content="#fff7e4">
+<title>Boopdoku — Play a Cozy Animal Logic Puzzle Free in Your Browser</title>
+<meta name="description" content="Try Boopdoku right in your browser: place one animal per row, column, and colored region so none touch—not even diagonally. Ad-free, offline, 500 levels on iOS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Boopdoku — Cozy Animal Logic Puzzle (Playable Demo + iOS App)">
+<meta property="og:description" content="No ads, no timers, no guessing. Solve a 5×5, 6×6, or 7×7 logic puzzle right here, then explore 500 levels and a woodland camp on iPhone &amp; iPad.">
+<meta property="og:image" content="https://mutuyang.github.io/mallowtrail-support/assets/app-icon.png">
+<meta property="og:url" content="https://mutuyang.github.io/mallowtrail-support/play.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mutuyang.github.io/mallowtrail-support/play.html">
+<link rel="stylesheet" href="style.css">
+<style>
+.demo-shell{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:38px;align-items:start;padding:20px 0 46px}
+.board-card{background:#fffdf4;border:1.5px solid var(--line);border-radius:28px;padding:20px;box-shadow:0 16px 40px rgba(72,64,28,.09)}
+.level-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:92px;border:1.5px solid var(--line);background:#faf2dc;color:var(--ink);font:800 14px/1.2 Nunito,sans-serif;padding:9px 10px;border-radius:14px;cursor:pointer;transition:transform .12s ease,background .15s ease}
+.tab-btn[aria-pressed=true]{background:var(--ink);color:#fffdf2;border-color:var(--ink)}
+.tab-btn:hover{transform:translateY(-1px)}
+.companion-strip{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:54px}
+.companion-strip img{width:50px;height:50px;object-fit:contain;flex:0 0 50px;filter:drop-shadow(0 4px 6px rgba(46,79,35,.15))}
+.speech{background:#f5edd6;border:1px solid var(--line);border-radius:16px;padding:9px 14px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.35;flex:1}
+.speech.err{background:#fdeceb;border-color:#e2a29b;color:#8a2c22}
+.speech.win{background:#e7f3c9;border-color:#a5c768;color:#254918}
+.grid-wrap{position:relative;aspect-ratio:1/1;width:100%;border-radius:18px;overflow:hidden;border:2.5px solid #3c4d2c;background:#fff8e8;user-select:none;touch-action:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.grid{display:grid;width:100%;height:100%}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:filter .12s ease,transform .08s ease;padding:0;border:0;outline:none;background:var(--bg)}
+.cell:hover{filter:brightness(1.03)}
+.cell:active{transform:scale(.96)}
+.cell .mark{font:900 clamp(22px,5vw,34px)/1 Nunito,sans-serif;color:rgba(255,255,255,.95);text-shadow:0 2px 4px rgba(55,65,30,.24);pointer-events:none}
+.cell .token{width:78%;height:78%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(38,52,24,.22));animation:pop .2s cubic-bezier(.22,1.35,.36,1)}
+.cell.conflict{animation:shake .32s ease;box-shadow:inset 0 0 0 4px #b83a2d !important}
+.cell.hinted{box-shadow:inset 0 0 0 4px #175c66 !important}
+@keyframes pop{from{transform:scale(.55);opacity:.2}to{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ctrl{flex:1;min-width:74px;border:1.5px solid var(--line);background:#fff9e8;color:var(--ink);font:800 14px/1 Nunito,sans-serif;padding:11px 10px;border-radius:14px;cursor:pointer}
+.ctrl:hover{background:#f3e9cb}
+.ctrl.primary{background:var(--orange);border-color:#e59d14;color:#2e3d14}
+.ctrl.primary:hover{background:#f7ad1e}
+.mode-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:#5a6948}
+.mode-pills{display:inline-flex;background:#f4ebd2;border-radius:999px;padding:3px;gap:3px}
+.mode-pills button{border:0;background:transparent;color:var(--ink);font:800 12px/1 Nunito,sans-serif;padding:6px 10px;border-radius:999px;cursor:pointer}
+.mode-pills button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px rgba(46,79,35,.12)}
+.win-banner{display:none;margin-top:16px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#eef5d1,#fff4cf);border:1.5px solid #b8cf7a}
+.win-banner.show{display:block;animation:pop .25s ease}
+.win-banner h3{margin:0 0 6px;font-size:21px}
+.win-banner p{margin:0 0 12px;font-size:15px}
+.win-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pitch h1{font-size:clamp(34px,4.5vw,52px);margin-bottom:14px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--green);color:var(--ink);font-weight:800;font-size:13px}
+.rules-mini{background:#fffdf4;border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin:18px 0 22px}
+.rules-mini h3{font-size:18px;margin:0 0 10px}
+.rules-mini ol{margin:0;padding-left:20px;font-size:15px}
+.rules-mini li{margin-bottom:6px}
+.cta-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px 0}
+.button.cta-orange{background:var(--orange);color:#263911}
+.button.cta-orange:hover{background:#f5aa1a}
+.button.ghost{background:#fffdf4;color:var(--ink);border:1.5px solid var(--line)}
+.button.ghost:hover{background:#f5edd6}
+.qr-card{display:flex;align-items:center;gap:16px;background:#fffdf4;border:1px solid var(--line);border-radius:22px;padding:14px 16px;margin-top:18px;max-width:440px}
+.qr-card img{width:84px;height:84px;border-radius:10px;background:#fff;padding:4px;border:1px solid var(--line)}
+.qr-card p{margin:0;font-size:14px;line-height:1.45}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:20px 0 50px}
+.shot-card{background:#fffdf4;border:1px solid var(--line);border-radius:24px;padding:14px;text-align:center}
+.shot-card img{width:100%;height:auto;border-radius:16px;display:block;margin-bottom:10px}
+.shot-card span{font-weight:800;font-size:15px;color:var(--ink)}
+.press-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;background:#fffdf4;border:1px solid var(--line);border-radius:28px;padding:28px;margin-bottom:56px}
+.fact-list{margin:0;padding:0;list-style:none;font-size:15px}
+.fact-list li{padding:7px 0;border-bottom:1px solid #efe7cc}
+.fact-list li:last-child{border-bottom:0}
+.toast-msg{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fffdf2;padding:10px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:99}
+.toast-msg.show{opacity:1}
+@media(max-width:860px){.demo-shell,.press-grid{grid-template-columns:1fr}.shots{grid-template-columns:1fr}.qr-card{display:none}}
+</style>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header class="top wrap">
-    <a class="brand" href="#main"><img src="assets/launch/app-icon.webp" width="38" height="38" alt="">Mallowtrail</a>
-    <nav aria-label="Main">
-      <a href="#gameplay">Gameplay</a>
-      <a href="#press">Press</a>
-      <a href="./">Support</a>
-    </nav>
-  </header>
-  <main id="main">
-    <section class="lead wrap" aria-labelledby="headline">
-      <div class="lead-copy">
-        <h1 id="headline">Little puzzles.<br>A woodland<br class="wide-only"> to call home.</h1>
-        <p>Find a place for every animal on the board, then use what you earn to restore a camp in the woods.</p>
-        <a class="download" href="https://apps.apple.com/app/id6835149187">Download on the App Store</a>
-        <p class="availability">iPhone and iPad. First 30 levels and daily puzzles free.</p>
-      </div>
-      <figure class="woodland">
-        <img class="woodland-scene" src="assets/launch/camp-cover.jpg" width="1200" height="630" alt="">
-        <img class="board-screen" src="assets/launch/puzzle-screen.webp" width="640" height="1390" alt="A Mallowtrail puzzle with Mochi and colored regions" fetchpriority="high">
-      </figure>
-    </section>
+<a class="skip" href="#main">Skip to puzzle</a>
+<header>
+  <a class="brand" href="play.html">Boopdoku</a>
+  <nav aria-label="Main">
+    <a href="play.html" aria-current="page">Play Demo</a>
+    <a href="#press">Press Kit</a>
+    <a href="./">Support</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</header>
 
-    <div class="play-band">
-      <section class="play wrap" id="gameplay" aria-labelledby="play-title">
-        <div class="play-copy">
-          <h2 id="play-title">Find the next move.</h2>
-          <p>Place one friend in each row, column, and colored region. Friends must have a little space between them, including at the corners.</p>
-          <p>Come back for a daily puzzle or follow the trail at your own pace. Play offline, with no ads or subscriptions. One-time packs unlock more puzzles and companions.</p>
-          <a href="./">Read the rules and help</a>
+<main id="main">
+  <section class="demo-shell" aria-label="Interactive Boopdoku demo">
+    <div class="board-card">
+      <div class="level-tabs" role="tablist" aria-label="Choose puzzle size">
+        <button class="tab-btn" data-idx="0" aria-pressed="true">5×5 Warm-Up</button>
+        <button class="tab-btn" data-idx="1" aria-pressed="false">6×6 Balanced</button>
+        <button class="tab-btn" data-idx="2" aria-pressed="false">7×7 Tricky</button>
+      </div>
+      <div class="companion-strip">
+        <img id="companion-img" src="assets/mochi-token.png" alt="Mochi">
+        <div id="speech" class="speech">Where can Mochi sit? Tap once for ×, tap again to place!</div>
+      </div>
+      <div class="grid-wrap">
+        <div id="grid" class="grid" role="grid" aria-label="Boopdoku puzzle board"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl" id="btn-undo" type="button">↩ Undo</button>
+        <button class="ctrl" id="btn-clear" type="button">Clear</button>
+        <button class="ctrl primary" id="btn-hint" type="button">🐾 Hint</button>
+      </div>
+      <div class="mode-row">
+        <span id="counter">0 of 5 placed</span>
+        <div class="mode-pills" aria-label="Tap mode">
+          <button type="button" data-mode="cycle" aria-pressed="true">Cycle Tap</button>
+          <button type="button" data-mode="mark" aria-pressed="false">× Only</button>
+          <button type="button" data-mode="place" aria-pressed="false">🐾 Place</button>
         </div>
-        <figure class="clip">
-          <video controls playsinline preload="metadata" poster="assets/launch/gameplay-poster.webp" aria-label="Mallowtrail puzzle and camp gameplay">
-            <source src="assets/launch/gameplay.mp4" type="video/mp4">
-            <a href="assets/launch/gameplay.mp4">Watch the gameplay clip</a>
-          </video>
-          <figcaption>Captured in Mallowtrail.</figcaption>
-        </figure>
-      </section>
+      </div>
+      <div id="win-banner" class="win-banner" aria-live="polite">
+        <h3 id="win-title">Paws up! Puzzle solved!</h3>
+        <p id="win-sub">Zero guessing, pure logic. Ready for 500 levels &amp; your own woodland camp?</p>
+        <div class="win-actions">
+          <button class="ctrl primary" id="btn-share" type="button">Share Result</button>
+          <button class="ctrl" id="btn-next" type="button">Next Puzzle →</button>
+          <a class="ctrl" style="text-decoration:none;text-align:center;background:var(--ink);color:#fffdf2;border-color:var(--ink)" href="https://apps.apple.com/app/apple-store/id6835149187?pt=126026956&amp;ct=web-demo&amp;mt=8">Get iOS App</a>
+        </div>
+      </div>
     </div>
 
-    <section class="press wrap" id="press" aria-labelledby="press-title">
+    <div class="pitch">
+      <p class="eyebrow">Play right now · No download needed</p>
+      <h1>Cozy animal logic. Zero ads.</h1>
+      <div class="pill-row">
+        <span class="pill">No Ads</span>
+        <span class="pill">Works Offline</span>
+        <span class="pill">No Subscriptions</span>
+        <span class="pill">500 Levels + Daily</span>
+      </div>
+      <p><strong>Boopdoku</strong> (formerly Mallowtrail) turns Queens / Star Battle logic into a warm woodland puzzle for iPhone and iPad. Every board has one provable logical solution—no math, no timers, no guessing.</p>
+      <div class="rules-mini">
+        <h3>4 simple rules</h3>
+        <ol>
+          <li>Place <strong>1 animal</strong> in every row.</li>
+          <li>Place <strong>1 animal</strong> in every column.</li>
+          <li>Place <strong>1 animal</strong> in every colored region.</li>
+          <li><strong>No two animals can touch</strong>—not even diagonally at a corner!</li>
+        </ol>
+      </div>
+      <div class="cta-row">
+        <a class="button cta-orange" href="https://apps.apple.com/app/apple-store/id6835149187?pt=126026956&amp;ct=web-demo&amp;mt=8">Download Free on App Store</a>
+        <a class="button ghost" href="#press">Press &amp; Creator Kit</a>
+      </div>
+      <p style="font-size:14px;color:#5c6b49;margin-bottom:0">First 30 levels, Mochi, and all daily puzzles are <strong>free forever</strong>. Optional one-time unlocks open 200 or all 500 levels.</p>
+      <div class="qr-card">
+        <img src="assets/appstore-qr.png" width="84" height="84" alt="QR code to download Boopdoku on the App Store">
+        <p><strong>Playing on desktop?</strong><br>Point your iPhone or iPad camera here to open <strong>Boopdoku</strong> on the App Store.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="inside">
+    <p class="eyebrow">Inside the iOS app</p>
+    <h2 id="inside">Solve puzzles. Restore a living woodland camp.</h2>
+    <div class="shots">
+      <div class="shot-card"><img src="assets/screen-01-puzzle.jpg" alt="Boopdoku 5x5 animal logic board"><br><span>500 Hand-Verified Grids (4×4 to 9×9)</span></div>
+      <div class="shot-card"><img src="assets/screen-02-camp.jpg" alt="Boopdoku living woodland camp"><br><span>Decorate 5 Camp Spots &amp; Snap Postcards</span></div>
+      <div class="shot-card"><img src="assets/screen-03-daily.jpg" alt="Boopdoku free daily puzzles and streaks"><br><span>Free Daily Puzzles · 3 Difficulties</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="press" aria-labelledby="press-title">
+    <p class="eyebrow">For Journalists &amp; Creators</p>
+    <h2 id="press-title">Boopdoku Press &amp; Creator Kit</h2>
+    <div class="press-grid">
       <div>
-        <h2 id="press-title">Press kit</h2>
-        <p>Download gameplay footage, original iPhone screenshots, the app icon, and a one-page game overview.</p>
+        <p>Covering cozy mobile games, Queens / Star Battle puzzles, or ad-free iOS indies? Download ready-to-use high-res screenshots, app icon, transparent character art, and fact sheet—no login required. Email us for a free <strong>Full Trail</strong> review code.</p>
+        <div class="cta-row">
+          <a class="button" href="assets/Boopdoku-Press-Kit.zip" download>Download Press Kit (.zip)</a>
+          <a class="button ghost" href="mailto:mutuyang@gmail.com?subject=Boopdoku%20Review%20Code%20Request">Request Review Code</a>
+        </div>
       </div>
-      <div class="press-links">
-        <a class="press-file" href="assets/launch/mallowtrail-press-kit.zip">Download press kit <span>(ZIP)</span></a>
-        <a href="mailto:mutuyang@gmail.com?subject=Mallowtrail%20press">Contact the developer</a>
-      </div>
-    </section>
-  </main>
-  <footer class="bottom wrap">
-    <span>Mallowtrail</span>
-    <nav aria-label="Footer">
-      <a href="./">Help and support</a>
-      <a href="privacy.html">Privacy</a>
-    </nav>
-  </footer>
+      <ul class="fact-list">
+        <li><strong>Title:</strong> Boopdoku: Animal Logic Puzzle</li>
+        <li><strong>Platforms:</strong> iPhone, iPad, iPhone Duo (iOS 17+)</li>
+        <li><strong>Price:</strong> Free (30 levels + daily forever); one-time IAP packs</li>
+        <li><strong>Ads / Tracking:</strong> None · 100% Offline · No Accounts</li>
+        <li><strong>Languages:</strong> EN, ZH-Hans, ZH-Hant, JA, KO, ES, PT-BR, DE, FR, TH</li>
+        <li><strong>Developer:</strong> Yang Du · <a href="mailto:mutuyang@gmail.com">mutuyang@gmail.com</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Boopdoku (formerly Mallowtrail) · Cozy Animal Logic Puzzles</span>
+  <span><a href="https://apps.apple.com/app/apple-store/id6835149187?pt=126026956&amp;ct=web-demo&amp;mt=8">App Store</a> · <a href="./">Support</a> · <a href="privacy.html">Privacy</a></span>
+</footer>
+<div id="toast" class="toast-msg" role="status"></div>
+
+<script>
+(() => {
+  const PALETTE = [
+    '#f6d86b', // gold
+    '#9ad7f5', // water
+    '#c6e57b', // sage
+    '#f7a68c', // peach
+    '#d4b5ea', // lavender
+    '#eed3a8', // sand
+    '#97dbb3'  // fern
+  ];
+  const EMOJIS = ['🟨','🟦','🟩','🟧','🟪','🟫','🍀'];
+  const PUZZLES = [
+    {
+      name: 'Level 12 · The Lantern Path',
+      label: '5×5 Warm-Up',
+      size: 5,
+      friend: 'Mochi',
+      token: 'assets/mochi-token.png',
+      regions: [0,1,2,2,2, 0,2,2,2,2, 0,0,2,2,3, 0,0,4,4,3, 0,0,0,3,3],
+      solution: [1,8,10,17,24],
+      hintIntro: 'Start with the single blue tile — it can only hold one friend!'
+    },
+    {
+      name: 'Level 21 · A Curious Turn',
+      label: '6×6 Balanced',
+      size: 6,
+      friend: 'Biscuit',
+      token: 'assets/biscuit-token.png',
+      regions: [0,0,1,1,1,2, 0,3,3,1,2,2, 3,3,3,3,2,2, 3,3,3,3,4,2, 3,3,3,3,4,2, 5,3,3,3,4,4],
+      solution: [1,9,17,20,28,30],
+      hintIntro: 'Check the bottom-left sand tile — that region only has 1 square!'
+    },
+    {
+      name: 'Level 39 · One More Step',
+      label: '7×7 Tricky',
+      size: 7,
+      friend: 'Rolo',
+      token: 'assets/rolo-token.png',
+      regions: [0,0,1,2,2,2,2, 0,0,1,1,1,2,2, 0,0,3,3,3,3,3, 4,0,5,3,3,3,3, 4,4,4,4,3,3,3, 4,4,4,4,4,4,3, 4,4,6,6,4,4,4],
+      solution: [6,11,14,23,33,36,45],
+      hintIntro: 'Spot the tiny 1-square region near the center first.'
+    }
+  ];
+
+  let idx = 0, mode = 'cycle', marks = new Set(), placed = new Set(), history = [], solved = false, hinted = null, startedAt = Date.now(), hintsUsed = 0;
+  let audioCtx = null;
+
+  const gridEl = document.getElementById('grid');
+  const speechEl = document.getElementById('speech');
+  const counterEl = document.getElementById('counter');
+  const compImg = document.getElementById('companion-img');
+  const winBanner = document.getElementById('win-banner');
+  const toastEl = document.getElementById('toast');
+
+  function chime(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function setSpeech(text, kind = '') {
+    speechEl.textContent = text;
+    speechEl.className = 'speech' + (kind ? ' ' + kind : '');
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function conflictsFor(p, cell) {
+    const n = p.size, r = Math.floor(cell / n), c = cell % n, reg = p.regions[cell];
+    const hits = [];
+    for (const other of placed) {
+      if (other === cell) continue;
+      const or = Math.floor(other / n), oc = other % n;
+      if (r === or || c === oc || reg === p.regions[other] || (Math.abs(r - or) <= 1 && Math.abs(c - oc) <= 1)) {
+        hits.push(other);
+      }
+    }
+    return hits;
+  }
+
+  function conflictMessage(p, cell, hits) {
+    const n = p.size, r = Math.floor(cell / n), c = cell % n, reg = p.regions[cell];
+    const sameRow = hits.some(o => Math.floor(o / n) === r);
+    const sameCol = hits.some(o => (o % n) === c);
+    const touching = hits.some(o => Math.abs(Math.floor(o / n) - r) <= 1 && Math.abs((o % n) - c) <= 1);
+    if (sameRow) return `Row ${r + 1} already has a friend!`;
+    if (sameCol) return `Column ${c + 1} already has a friend!`;
+    if (touching) return `Too close! Animals can't touch—not even diagonally.`;
+    if (hits.some(o => p.regions[o] === reg)) return `That color region already has a friend!`;
+    return `Need a little more space!`;
+  }
+
+  function loadPuzzle(newIdx) {
+    idx = newIdx;
+    marks = new Set(); placed = new Set(); history = []; solved = false; hinted = null; hintsUsed = 0; startedAt = Date.now();
+    const p = PUZZLES[idx];
+    compImg.src = p.token; compImg.alt = p.friend;
+    winBanner.classList.remove('show');
+    document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.idx) === idx)));
+    setSpeech(`${p.name} — ${p.hintIntro}`);
+    render();
+  }
+
+  function pushHistory() {
+    history.push({ marks: new Set(marks), placed: new Set(placed) });
+    if (history.length > 80) history.shift();
+  }
+
+  function interact(cell) {
+    if (solved) return;
+    const p = PUZZLES[idx];
+    hinted = null;
+    if (mode === 'mark') {
+      if (placed.has(cell)) { pushHistory(); placed.delete(cell); chime(340, 0.06); render(); return; }
+      pushHistory();
+      if (marks.has(cell)) { marks.delete(cell); chime(300, 0.05); } else { marks.add(cell); chime(440, 0.05); }
+      render(); return;
+    }
+    if (mode === 'place') {
+      if (placed.has(cell)) { pushHistory(); placed.delete(cell); chime(340, 0.06); render(); return; }
+      tryPlace(cell); return;
+    }
+    // Cycle mode: empty -> X -> animal -> empty
+    if (placed.has(cell)) {
+      pushHistory(); placed.delete(cell); chime(340, 0.06);
+      setSpeech(`${p.friend} hopped off that square.`);
+      render();
+    } else if (marks.has(cell)) {
+      tryPlace(cell);
+    } else {
+      pushHistory(); marks.add(cell); chime(430, 0.05);
+      render();
+    }
+  }
+
+  function tryPlace(cell) {
+    const p = PUZZLES[idx];
+    const hits = conflictsFor(p, cell);
+    if (hits.length) {
+      chime(190, 0.14, 'triangle', 0.08);
+      setSpeech(conflictMessage(p, cell, hits), 'err');
+      render([cell, ...hits]);
+      return;
+    }
+    pushHistory();
+    marks.delete(cell);
+    placed.add(cell);
+    chime(620, 0.09);
+    if (placed.size === p.size) {
+      solved = true;
+      const secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+      setSpeech(`Paws up! You solved ${p.name} in ${secs}s!`, 'win');
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => chime(f, 0.14, 'sine', 0.07), i * 85));
+      document.getElementById('win-title').textContent = `Solved ${p.label} in ${secs}s!`;
+      document.getElementById('win-sub').textContent = idx < PUZZLES.length - 1
+        ? `Ready for a bigger board—or jump into 500 ad-free levels & woodland camp on iOS?`
+        : `You cleared every browser demo board! Continue with 500 levels & daily streaks in Boopdoku on iOS.`;
+      winBanner.classList.add('show');
+    } else {
+      const praise = ['Nice spot!', 'Pure logic!', 'High paw!', 'Clever move!'];
+      setSpeech(praise[placed.size % praise.length]);
+    }
+    render();
+  }
+
+  function render(conflictCells = []) {
+    const p = PUZZLES[idx], n = p.size;
+    gridEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    gridEl.innerHTML = '';
+    const conflictSet = new Set(conflictCells);
+    for (let i = 0; i < n * n; i++) {
+      const r = Math.floor(i / n), c = i % n, reg = p.regions[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell' + (conflictSet.has(i) ? ' conflict' : '') + (hinted === i ? ' hinted' : '');
+      btn.style.setProperty('--bg', PALETTE[reg % PALETTE.length]);
+      const bt = r === 0 ? '0' : (p.regions[(r - 1) * n + c] !== reg ? '2.5px solid #3c4d2c' : '1px solid rgba(60,77,44,.16)');
+      const bl = c === 0 ? '0' : (p.regions[r * n + (c - 1)] !== reg ? '2.5px solid #3c4d2c' : '1px solid rgba(60,77,44,.16)');
+      btn.style.borderTop = bt;
+      btn.style.borderLeft = bl;
+      btn.setAttribute('aria-label', `Row ${r + 1} Column ${c + 1}`);
+      if (placed.has(i)) {
+        const img = document.createElement('img');
+        img.className = 'token'; img.src = p.token; img.alt = p.friend;
+        btn.appendChild(img);
+      } else if (marks.has(i)) {
+        const sp = document.createElement('span');
+        sp.className = 'mark'; sp.textContent = '×';
+        btn.appendChild(sp);
+      }
+      btn.addEventListener('click', () => interact(i));
+      gridEl.appendChild(btn);
+    }
+    counterEl.textContent = `${placed.size} of ${n} placed`;
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => loadPuzzle(Number(b.dataset.idx))));
+  document.querySelectorAll('.mode-pills button').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('.mode-pills button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  document.getElementById('btn-undo').addEventListener('click', () => {
+    if (!history.length || solved) return;
+    const prev = history.pop(); marks = prev.marks; placed = prev.placed; hinted = null; chime(320, 0.06); render();
+  });
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    if (solved) { loadPuzzle(idx); return; }
+    pushHistory(); marks.clear(); placed.clear(); hinted = null; setSpeech('Board cleared. Ready for a fresh try!'); render();
+  });
+  document.getElementById('btn-hint').addEventListener('click', () => {
+    if (solved) return;
+    const p = PUZZLES[idx];
+    const wrong = [...placed].find(c => !p.solution.includes(c));
+    if (wrong !== undefined) {
+      hinted = wrong;
+      setSpeech(`Hmm—try lifting the friend at Row ${Math.floor(wrong / p.size) + 1}, Col ${(wrong % p.size) + 1}.`);
+      render(); return;
+    }
+    const next = p.solution.find(c => !placed.has(c));
+    if (next !== undefined) {
+      hintsUsed++; hinted = next; chime(540, 0.08);
+      setSpeech(`Try placing ${p.friend} at Row ${Math.floor(next / p.size) + 1}, Col ${(next % p.size) + 1} (highlighted).`);
+      render();
+    }
+  });
+  document.getElementById('btn-next').addEventListener('click', () => loadPuzzle((idx + 1) % PUZZLES.length));
+  document.getElementById('btn-share').addEventListener('click', async () => {
+    const p = PUZZLES[idx], n = p.size;
+    let rows = [];
+    for (let r = 0; r < n; r++) {
+      let row = '';
+      for (let c = 0; c < n; c++) row += EMOJIS[p.regions[r * n + c] % EMOJIS.length];
+      rows.push(row);
+    }
+    const text = `Boopdoku · Web Demo (${p.label})\n🐾 ${hintsUsed === 0 ? 'Pure logic · No hints' : `${hintsUsed} hint(s)`}\n\n${rows.join('\n')}\n\nPlay free in browser or iOS (no ads): https://mutuyang.github.io/mallowtrail-support/play.html`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Copied spoiler-free result!');
+    } catch (_) {
+      showToast('Result ready to copy!');
+    }
+  });
+
+  loadPuzzle(0);
+})();
+</script>
 </body>
 </html>
